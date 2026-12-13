@@ -48,7 +48,7 @@ check_timezone() {
 }
 
 check_vale() {
-  if ! vale --no-wrap README.md; then
+  if ! vale --no-wrap README.md AGENTS.md; then
     echo "vale: fix the flagged text to match the Google developer documentation style" >&2
     return 1
   fi
