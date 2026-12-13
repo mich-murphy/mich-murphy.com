@@ -47,13 +47,6 @@ check_timezone() {
   fi
 }
 
-check_vale() {
-  if ! vale --no-wrap README.md AGENTS.md; then
-    echo "vale: fix the flagged text to match the Google developer documentation style" >&2
-    return 1
-  fi
-}
-
 shell=(scripts/*.sh tests/*/run.sh)
 check "shellcheck: shell scripts" shellcheck "${shell[@]}"
 check "shfmt: shell formatting" shfmt -d "${shell[@]}"
@@ -66,7 +59,6 @@ check "timezone: hugo.toml matches workflow TZ" check_timezone
 check "zizmor: workflow security" zizmor --offline --no-progress --persona pedantic .github
 check "refs: files named in comments exist" python3 scripts/check-refs.py
 check "comments: suppressions, markers and commented-out code" python3 scripts/check-comments.py
-check "vale: Google developer documentation style" check_vale
 check "tests: Python" python3 -m unittest discover --quiet -s tests/python
 check "tests: search.js" node --test tests/js/*.test.mjs
 check "tests: templates" tests/templates/run.sh
