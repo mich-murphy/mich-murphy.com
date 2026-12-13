@@ -52,12 +52,13 @@ check "shellcheck: shell scripts" shellcheck "${shell[@]}"
 check "shfmt: shell formatting" shfmt -d "${shell[@]}"
 check "ruff check: Python lint" ruff check scripts tests
 check "ruff format: Python formatting" ruff format --check scripts tests
-check "biome: CSS and JavaScript" biome ci
+check "biome: CSS and JavaScript" biome ci --error-on-warnings
 check "actionlint: workflows" actionlint
 check "oxipng: the workflow pins the flake's version" check_oxipng
 check "timezone: hugo.toml matches workflow TZ" check_timezone
 check "zizmor: workflow security" zizmor --offline --no-progress --persona pedantic .github
 check "refs: files named in comments exist" python3 scripts/check-refs.py
+check "comments: suppressions, markers and commented-out code" python3 scripts/check-comments.py
 check "tests: Python" python3 -m unittest discover --quiet -s tests/python
 check "tests: search.js" node --test tests/js/*.test.mjs
 check "tests: templates" tests/templates/run.sh
