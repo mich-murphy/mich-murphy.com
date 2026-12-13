@@ -1,15 +1,4 @@
 #!/usr/bin/env python3
-"""Draws the favicons from the Shadow stamp's pixel map: scripts/favicons.py
-
-It writes static/favicon.svg, static/favicon.png (32x32) and static/apple-touch-icon.png (180x180), so rerun it after
-changing the map. It reads the map from the comment in layouts/_partials/mark.html, and stops if that file's fg rects
-don't match it: f is fg, b is bg, d is one fg dither cell and . is nothing. Every icon draws the map on a bg plate, so b
-and . show the plate. The SVG is dark and turns light with prefers-color-scheme; the PNGs are dark. PNGs scale the map
-by a whole number with no smoothing: 2x at 32px, and 9x at 180px, centred with an 18px margin that clears the corners
-iOS rounds off.
-
-Plain Python, so it needs nothing installed.
-"""
 
 import re
 import struct
@@ -21,12 +10,12 @@ STATIC = ROOT / "static"
 MARK = ROOT / "layouts/_partials/mark.html"
 CSS = ROOT / "assets/css/main.css"
 
-# The map is this many cells square
 CELLS = 16
+PNG_FILTER_NONE = 0
+RECT = re.compile(r'<rect x="(\d+)" y="(\d+)" width="(\d+)" height="1"/>')
 
 
 def read_palette(css: str) -> tuple[dict[str, str], dict[str, str]]:
-    """bg and fg, light and dark, from main.css's light-dark() tokens, the palette's one source."""
     light, dark = {}, {}
     for name in ("bg", "fg"):
         match = re.search(rf"--{name}: light-dark\((#[0-9a-f]{{6}}), (#[0-9a-f]{{6}})\);", css)
@@ -39,39 +28,33 @@ def read_palette(css: str) -> tuple[dict[str, str], dict[str, str]]:
 LIGHT, DARK = read_palette(CSS.read_text())
 
 
-def read_map(mark: str) -> list[str]:
-    """The map's rows, indented 4 spaces in mark.html's comment, checked against the file's fg rects so the header
-    mark and the favicons can't drift apart."""
-    rows = re.findall(r"^ {4}([fbd.]{16})$", mark, re.MULTILINE)
-    if len(rows) != CELLS:
-        raise SystemExit(f"favicons: found {len(rows)} map rows in {MARK.name}'s comment, not {CELLS}")
+def read_mark(mark: str) -> tuple[list[str], list[list[bool]]]:
+    match = re.search(r'<svg[^>]*>\n(.*?)<g class="knockout">', mark, re.DOTALL)
+    if not match:
+        raise SystemExit(f'favicons: {MARK.name} has no <svg>...<g class="knockout"> block')
+    lines = [line for line in match.group(1).splitlines() if line.strip()]
+    if len(lines) != CELLS:
+        raise SystemExit(f"favicons: found {len(lines)} fg rect rows in {MARK.name}, not {CELLS}")
+    grid = [[False] * CELLS for _ in range(CELLS)]
+    for y, line in enumerate(lines):
+        runs = RECT.findall(line)
+        if (
+            len(runs) != line.count("<rect")
+            or "".join(f'<rect x="{x}" y="{ry}" width="{w}" height="1"/>' for x, ry, w in runs) != line
+        ):
+            raise SystemExit(f"favicons: unexpected rect markup on row {y} in {MARK.name}")
+        for x_str, ry_str, w_str in runs:
+            x, ry, w = int(x_str), int(ry_str), int(w_str)
+            if ry != y or x < 0 or w < 1 or x + w > CELLS:
+                raise SystemExit(f"favicons: out-of-bounds rect on row {y} in {MARK.name}")
+            for i in range(w):
+                if grid[y][x + i]:
+                    raise SystemExit(f"favicons: overlapping rect at ({x + i}, {y}) in {MARK.name}")
+                grid[y][x + i] = True
+    return lines, grid
 
-    # The fg rects come after the comment and before <g class="knockout">, and must cover the map's f and d cells
-    # once each
-    fg = mark.split("*/", 1)[1].split('<g class="knockout">')[0]
-    runs = re.findall(r'<rect x="(\d+)" y="(\d+)" width="(\d+)" height="1"/>', fg)
-    drawn = sorted((int(y), int(x) + i) for x, y, width in runs for i in range(int(width)))
-    mapped = [(y, x) for y in range(CELLS) for x in range(CELLS) if rows[y][x] in "fd"]
-    if len(runs) != fg.count("<rect") or drawn != mapped:
-        raise SystemExit(f"favicons: {MARK.name}'s fg rects don't match its map")
-    return rows
 
-
-def svg(rows: list[str]) -> str:
-    """The map on a 16x16 plate, with each row's f runs merged into rects and d as 1x1 rects."""
-    lines = []
-    for y, row in enumerate(rows):
-        rects = []
-        x = 0
-        while x < CELLS:
-            run = 1
-            if row[x] == "f":
-                while x + run < CELLS and row[x + run] == "f":
-                    run += 1
-            if row[x] in "fd":
-                rects.append(f'<rect x="{x}" y="{y}" width="{run}" height="1"/>')
-            x += run
-        lines.append("".join(rects))
+def svg(lines: list[str]) -> str:
     return "\n".join(
         [
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">',
@@ -87,16 +70,15 @@ def svg(rows: list[str]) -> str:
     )
 
 
-def png(rows: list[str], size: int, cell: int) -> bytes:
-    """The map at cell px a pixel, centred on a size px dark plate, as an 8-bit RGB PNG."""
+def png(grid: list[list[bool]], size: int, cell: int) -> bytes:
     margin = (size - CELLS * cell) // 2
     bg, fg = (bytes.fromhex(DARK[k][1:]) for k in ("bg", "fg"))
     raw = bytearray()
     for y in range(size):
-        raw.append(0)  # filter type None
+        raw.append(PNG_FILTER_NONE)
         for x in range(size):
             mx, my = (x - margin) // cell, (y - margin) // cell
-            on = 0 <= mx < CELLS and 0 <= my < CELLS and rows[my][mx] in "fd"
+            on = 0 <= mx < CELLS and 0 <= my < CELLS and grid[my][mx]
             raw += fg if on else bg
 
     def chunk(tag: bytes, data: bytes) -> bytes:
@@ -113,10 +95,10 @@ def png(rows: list[str], size: int, cell: int) -> bytes:
 
 
 def main() -> None:
-    rows = read_map(MARK.read_text())
-    (STATIC / "favicon.svg").write_text(svg(rows))
-    (STATIC / "favicon.png").write_bytes(png(rows, 32, 2))
-    (STATIC / "apple-touch-icon.png").write_bytes(png(rows, 180, 9))
+    lines, grid = read_mark(MARK.read_text())
+    (STATIC / "favicon.svg").write_text(svg(lines))
+    (STATIC / "favicon.png").write_bytes(png(grid, 32, 2))
+    (STATIC / "apple-touch-icon.png").write_bytes(png(grid, 180, 9))
 
 
 if __name__ == "__main__":
