@@ -3,7 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/e158d9ed9b51c98974c5e66e1ba1c9e0255fecaa";
-    skills.url = "github:mich-murphy/skills/80a99886cb511e73741d576b12b6256df31e6c41";
+    skills.url = "github:mich-murphy/skills/17db6fc28aee1b6ce5715f2cab8a5d0a06b12237";
   };
 
   outputs = {
