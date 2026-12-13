@@ -1,5 +1,3 @@
-"""Tests for scripts/postbuild.py: python3 -m unittest discover -s tests/python (scripts/check.sh runs them)."""
-
 from __future__ import annotations
 
 import contextlib
@@ -29,8 +27,8 @@ class Helpers(unittest.TestCase):
     def test_kb_rounds_half_up_to_one_decimal(self) -> None:
         self.assertEqual(postbuild.kb(0), "0.0 KB")
         self.assertEqual(postbuild.kb(1024), "1.0 KB")
-        self.assertEqual(postbuild.kb(1075), "1.0 KB")  # 1.0498
-        self.assertEqual(postbuild.kb(1076), "1.1 KB")  # 1.0508
+        self.assertEqual(postbuild.kb(1075), "1.0 KB")
+        self.assertEqual(postbuild.kb(1076), "1.1 KB")
         self.assertEqual(postbuild.kb(13312), "13.0 KB")
 
     def test_gzipped_size_ignores_name_and_time(self) -> None:
@@ -79,7 +77,6 @@ class Main(unittest.TestCase):
         html = post.read_text()
         self.assertNotIn("__HOME__", html)
         self.assertNotIn("__JS__", html)
-        # the homepage's figure counts the font (2000 B, sent as it is) and the gzipped SVG on top of the page
         home = html.split("home ")[1].split(" js")[0]
         self.assertGreater(float(home.split()[0]) * 1024, 2000)
 
@@ -104,7 +101,6 @@ class Main(unittest.TestCase):
 
     def test_fails_on_a_page_over_the_limit(self) -> None:
         self.write("index.html", page("", HEAD))
-        # random-looking text that gzip can't shrink below the limit
         noise = "".join(f"{(i * 7919) % 104729:x}" for i in range(20000))
         self.write("big/index.html", page(noise))
         code, _, err = self.run_main()

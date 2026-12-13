@@ -1,25 +1,5 @@
 #!/usr/bin/env python3
-"""Checks and finishes a Hugo build, in CI and locally: scripts/postbuild.py [dir] (default public).
 
-Every page's footer shows the same two figures, for the site rather than the page. In place of __HOME__ goes what a
-browser fetches to load the homepage, as the 10 KB and 250KB Clubs measure a site: the page, gzipped, and the files its
-head fetches, the preloaded fonts and the SVG icon. In place of __JS__ goes the site's script, the inline <script> that
-only the index has. It fails if any page other than the index has a script (a post's JSON-LD is data, not code, so it
-doesn't count), if any page is over MAX_GZIP_BYTES gzipped (13312, i.e. 13 KB), or if a page isn't UTF-8.
-13 KB is what a new connection's first round trip leaves for the page: its 10 TCP segments of 1448 B carry 14.1 KB,
-the TLS record, the HTTP/2 frames and GitHub Pages' headers take about 0.7 KB of that, and Pages' gzip writes up to 2%
-more than level 9 does.
-
-It also compresses the site's PNGs, the social cards, with oxipng, which loses nothing and takes off almost half of
-what Hugo's encoder writes. Link previews fetch the cards, and the footer's figures don't count them.
-
-Text is measured gzipped at level 9, with no file name or time in the gzip header, so a size doesn't depend on the
-file's name or on which gzip a machine has. Fonts and images are measured as bytes on disk, since servers send them as
-they are. Sizes are shown as KB with one decimal (1 KB = 1024 B). A second run only checks, and finds nothing more to
-compress. It needs Python's standard library and oxipng, which the devShell has and CI installs.
-"""
-
-# Leaves the type hints unevaluated, so the script also runs on the Python 3.9 that macOS comes with
 from __future__ import annotations
 
 import gzip
@@ -33,24 +13,20 @@ from urllib.parse import unquote, urlsplit
 HOME_PLACEHOLDER = "__HOME__"
 JS_PLACEHOLDER = "__JS__"
 MAX_GZIP_BYTES = 13312
-# Files that are compressed already, so a server sends them as they are
 PRECOMPRESSED = {".woff2", ".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif"}
 
 
 class PageParser(HTMLParser):
-    """Finds a page's scripts, and the links that make a browser fetch a file as the page loads."""
-
     def __init__(self) -> None:
         super().__init__()
-        self.script_tags: list[str] = []  # each script's opening tag, as the page writes it
-        self.script_text: list[str] = []  # and what's inside them
-        self.fetched: list[str] = []  # the href of each preload and SVG icon
+        self.script_tags: list[str] = []
+        self.script_text: list[str] = []
+        self.fetched: list[str] = []
         self.in_script = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = {name: (value or "").strip() for name, value in attrs}
         if tag == "script":
-            # JSON-LD is data for search engines, which a browser doesn't run
             if attributes.get("type", "").lower() != "application/ld+json":
                 self.script_tags.append(self.get_starttag_text() or "<script>")
                 self.in_script = True
@@ -81,22 +57,17 @@ def gzipped_size(data: bytes) -> int:
 
 
 def sent_size(path: Path) -> int:
-    """The bytes a server sends for a file."""
     if path.suffix.lower() in PRECOMPRESSED:
         return path.stat().st_size
     return gzipped_size(path.read_bytes())
 
 
 def kb(size: int) -> str:
-    """Bytes as KB with one decimal, rounded half up."""
     tenths = (size * 10 + 512) // 1024
     return f"{tenths // 10}.{tenths % 10} KB"
 
 
 def compress_pngs(site: Path, failures: list[str]) -> str | None:
-    """Compresses the site's PNGs in place with oxipng, losslessly, and says by how much, or None if there are none or
-    it fails. --opt 4 takes off 2% more than the default level, and higher levels nothing more, on the cards. Every
-    chunk stays, since a photo in a post may need its gamma or orientation, and the cards have none to drop."""
     pngs = sorted(p for p in site.rglob("*.png") if p.is_file())
     if not pngs:
         return None
@@ -106,7 +77,6 @@ def compress_pngs(site: Path, failures: list[str]) -> str | None:
         return None
     before = sum(png.stat().st_size for png in pngs)
     command = [oxipng, "--quiet", "--opt", "4", "--", *map(str, pngs)]
-    # oxipng from PATH, as the devShell and CI put it there, on the site's own files, with no shell
     if subprocess.run(command, check=False).returncode:  # noqa: S603
         failures.append(f"oxipng failed on the PNGs in {site}")
         return None
@@ -115,7 +85,6 @@ def compress_pngs(site: Path, failures: list[str]) -> str | None:
 
 
 def read_page(page: Path, failures: list[str]) -> str | None:
-    """A page's text, or None, with a failure noted, if it isn't UTF-8 as Hugo writes it."""
     try:
         return page.read_bytes().decode()
     except UnicodeDecodeError as error:
@@ -124,7 +93,6 @@ def read_page(page: Path, failures: list[str]) -> str | None:
 
 
 def homepage_figures(index: Path, index_html: str, failures: list[str]) -> tuple[str, str]:
-    """The footer's two figures: what loading the homepage fetches, and the site's script."""
     site = index.parent
     parsed = parse(index_html)
     assets = 0
@@ -136,8 +104,6 @@ def homepage_figures(index: Path, index_html: str, failures: list[str]) -> tuple
             failures.append(f"{index}: its head fetches {href}, which isn't in {site}")
     script = kb(gzipped_size("".join(parsed.script_text).encode()))
 
-    # The homepage's size is part of what it measures: write it, measure again, and repeat while the rounded value
-    # changes
     unsized = index_html.replace(JS_PLACEHOLDER, script)
     home = kb(gzipped_size(unsized.encode()) + assets)
     for _ in range(5):
@@ -156,8 +122,6 @@ def main() -> int:
         return 2
 
     failures: list[str] = []
-    # Every page is read first, so one that can't be is a failure like the others, not a crash part-way through
-    # writing the footers
     paths = sorted(p for p in site.rglob("*.html") if p.is_file())
     texts = {page: text for page in paths if (text := read_page(page, failures)) is not None}
 
@@ -207,7 +171,6 @@ def main() -> int:
     if compressed:
         print(f"postbuild: {compressed}")
     if failures:
-        # Flush first, so a log that interleaves the two streams keeps this order
         sys.stdout.flush()
         plural = "" if len(failures) == 1 else "s"
         print(f"postbuild: {len(failures)} failure{plural}", *failures, sep="\n", file=sys.stderr)

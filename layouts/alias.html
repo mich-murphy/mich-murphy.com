@@ -1,5 +1,3 @@
-{{- /* Hugo's alias pages (content/_index.md's /archive/, /page/1/, /page/2/), in place of its bare meta refresh. Hugo
-  passes .Permalink as the destination */}}
 {{- $host := (urls.Parse .Permalink).Host }}
 {{- $title := print "Redirecting to " $host }}
 {{- partial "redirect.html" (dict "title" $title "heading" $title "to" .Permalink "canonical" .Permalink "label" $host) }}

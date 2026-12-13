@@ -1,4 +1,3 @@
-// Tests for assets/js/search-core.js: node --test tests/js/
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import {
@@ -21,13 +20,10 @@ import {
   statusFor,
 } from "../../assets/js/search-core.js";
 
-/** A post with defaults, and lines as [text, anchor, kind] */
 const post = ({ s = "p", t = "", d = "2024-01-01", g = [], l = [] } = {}) => ({ s, t, d, g, l });
 
-/** Whether every word of a query is found in the text */
 const finds = (query, text) => parseQuery(query).words.every((word) => word.test(text));
 
-/** The menus' choices, as search.js reads them from the page */
 const choices = [
   { kind: "tag", value: "" },
   { kind: "tag", value: "nixos" },
@@ -309,7 +305,6 @@ describe("liftFilters", () => {
 });
 
 describe("addressFor", () => {
-  /** The box's text and filters that opening the address gives, as search.js does */
   const reopen = (address) => {
     if (address.startsWith("#")) return { text: "", filters: filtersFor({ kind: "tag", value: address.slice(1) }) };
     const q = new URLSearchParams(address.slice(1)).get("q") ?? "";

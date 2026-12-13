@@ -1,59 +1,43 @@
-// The search's logic, apart from the page: reading the box, matching and scoring posts, the menus' filters and the
-// address. search.js wires it to the page, and tests/js/search-core.test.mjs tests it, so nothing here reads the DOM.
-
 /**
- * A post in /search.json, which lists them newest first.
  * @typedef {object} IndexPost
- * @property {string} s its slug: the post is at /slug/
- * @property {string} t its title
- * @property {string} d its date, as 2024-04-08
- * @property {string[]} g its tags, as tag-slug.html gives them
- * @property {Section[]} l its sections
+ * @property {string} s slug
+ * @property {string} t title
+ * @property {string} d date (YYYY-MM-DD)
+ * @property {string[]} g tag slugs
+ * @property {Section[]} l sections
  */
 
-/**
- * A section of a post's Markdown: its heading's id ("" above the first), its lines' kinds as a digit each, then their
- * texts.
- * @typedef {[anchor: string, kinds: string, ...texts: string[]]} Section
- */
+/** @typedef {[anchor: string, kinds: string, ...texts: string[]]} Section */
+
+/** @typedef {[text: string, anchor: string, kind: 0 | 1 | 2]} Line */
+
+/** @typedef {Omit<IndexPost, "l"> & { l: Line[] }} Post */
+
+/** @typedef {{ tags: string[], year: string }} Filters */
+
+/** @typedef {{ kind: "tag" | "year", value: string }} Choice */
 
 /**
- * A line of a post: its text, its section's anchor, and its kind: 0 prose, 1 heading, 2 code.
- * @typedef {[text: string, anchor: string, kind: 0 | 1 | 2]} Line
- */
-
-/** @typedef {Omit<IndexPost, "l"> & { l: Line[] }} Post a post with its sections' lines, one after another */
-
-/** @typedef {{ tags: string[], year: string }} Filters the menus' values: tags, which combine, and a year or "" */
-
-/** @typedef {{ kind: "tag" | "year", value: string }} Choice a menu's choice: its tag or year, or "" for all */
-
-/**
- * What the box holds.
  * @typedef {object} Query
- * @property {RegExp[]} words a pattern for each word and "phrase", which matches where a word starts
- * @property {RegExp | null} marker any of them, captured, to mark them with; null without words
- * @property {string[]} tagPrefixes from #nix
- * @property {string[]} years from 2023
+ * @property {RegExp[]} words
+ * @property {RegExp | null} marker
+ * @property {string[]} tagPrefixes
+ * @property {string[]} years
  */
 
-// A word scores by where it's found, and 1 more for each line it's on, up to MOST_LINES, so a post about it beats a
-// passing mention. LINE_SCORES is by a line's kind: prose, heading, code
 const TITLE_SCORE = 40;
 const TAG_SCORE = 30;
 const LINE_SCORES = [10, 20, 5];
 const MOST_LINES = 5;
 
-/** @type {Filters} nothing changes a Filters in place: a change makes a new one */
+/** @type {Filters} */
 export const NO_FILTERS = { tags: [], year: "" };
 
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** A pattern that matches only where a word starts, in any script, so sy doesn't find easy */
 const atWordStart = (pattern) => new RegExp(`(?<![\\p{L}\\p{N}])${pattern}`, "iu");
 
 /**
- * The box's words and "phrases", #tag prefixes and years. A single character is ignored until there's a second.
  * @param {string} text
  * @returns {Query}
  */
@@ -89,7 +73,6 @@ export const hasQuery = ({ words, tagPrefixes, years }) =>
 export const hasFilters = ({ tags, year }) => tags.length > 0 || year !== "";
 
 /**
- * Whether a post has the query's #tag prefixes and one of its years.
  * @param {Post} post
  * @param {Query} query
  */
@@ -105,7 +88,6 @@ export const passesFilters = (post, { tags, year }) =>
   (!year || year === post.d.slice(0, 4)) && tags.every((tag) => post.g.includes(tag));
 
 /**
- * A post's score for the words, or null when it lacks one of them.
  * @param {Post} post
  * @param {RegExp[]} words
  */
@@ -128,7 +110,6 @@ export const scoreOf = (post, words) => {
 };
 
 /**
- * The line holding the most of the words, then of the heaviest kind, the first of a tie; undefined when none does.
  * @param {Line[]} lines
  * @param {RegExp[]} words
  */
@@ -138,7 +119,6 @@ export const bestLine = (lines, words) => {
   for (const line of lines) {
     const found = words.filter((word) => word.test(line[0])).length;
     if (found === 0) continue;
-    // a kind scores under 50, so another word found always outranks it
     const rank = found * 50 + LINE_SCORES[line[2]];
     if (rank > bestRank) {
       best = line;
@@ -149,8 +129,6 @@ export const bestLine = (lines, words) => {
 };
 
 /**
- * The posts that hold every part of the query, best first, ties in the order given (the index's, newest first). The
- * menus' filters don't change a score, so they're left to the caller, and one search serves the list and the counts.
  * @template {Post} P
  * @param {P[]} posts
  * @param {Query} query
@@ -167,7 +145,6 @@ export const search = (posts, query) => {
 };
 
 /**
- * The line to show under a post's title: none when the title holds every word, or else the best line.
  * @param {Post} post
  * @param {RegExp[]} words
  */
@@ -175,7 +152,6 @@ export const excerptFor = (post, words) =>
   words.every((word) => word.test(post.t)) ? undefined : bestLine(post.l, words);
 
 /**
- * An excerpt's text: the line, cut behind an ellipsis when its first match is far enough in to be cut off.
  * @param {string} text
  * @param {RegExp} marker
  */
@@ -186,7 +162,6 @@ export const excerptText = (text, marker) => {
 };
 
 /**
- * Whether a choice is applied: its tag or year is set, or for all, nothing in its menu is.
  * @param {Choice} choice
  * @param {Filters} filters
  */
@@ -196,8 +171,6 @@ export const isApplied = ({ kind, value }, { tags, year }) => {
 };
 
 /**
- * The filters that following a choice's link sets, as its fragment does without the script: its tag or year alone,
- * or neither for all.
  * @param {Choice} choice
  * @returns {Filters}
  */
@@ -207,12 +180,9 @@ export const filtersFor = ({ kind, value }) => {
   return { ...NO_FILTERS, tags: [value] };
 };
 
-// a word followed by a space, with any # before it, and the space before it, which leaves the box with it
 const TYPED_IN_FULL = /(^|\s)(#?)(\S+)(?=\s)/g;
 
 /**
- * Moves each tag (#nixos) or year (2023) that's one of the choices, typed in full and followed by a space, out of the
- * text and into the filters, where tags combine and a year replaces the year. The text also loses any leading space.
  * @param {string} text
  * @param {Filters} filters
  * @param {Choice[]} choices
@@ -232,10 +202,6 @@ export const liftFilters = (text, filters, choices) => {
 };
 
 /**
- * The address's query or fragment: #nixos for a tag alone, ?q=… for anything else, and "" for neither. In ?q= each
- * filter comes first followed by a space, as if typed in full, and then the words, so liftFilters reopens each where it
- * was: a #nix still being typed, which finds every tag starting with nix, stays in the box. With no words the query
- * ends in that space, as ?q=%23nixos+2023+.
  * @param {string} words
  * @param {Filters} filters
  */
@@ -250,7 +216,6 @@ export const addressFor = (words, { tags, year }) => {
 };
 
 /**
- * What the status line says: how many posts match, or nothing while the list isn't searched or filtered.
  * @param {number} shown
  * @param {boolean} searching
  */
@@ -260,10 +225,9 @@ export const statusFor = (shown, searching) => {
 };
 
 /**
- * The index's posts that have a row, each with it, and with its sections' lines one after another.
  * @template R
  * @param {IndexPost[]} posts
- * @param {Map<string, R>} rows each row by its post's slug
+ * @param {Map<string, R>} rows
  * @returns {(Post & { row: R })[]}
  */
 export const decodeIndex = (posts, rows) =>

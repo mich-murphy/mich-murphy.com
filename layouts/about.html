@@ -1,9 +1,4 @@
 {{ define "main" }}
-{{- /* About (content/about.md): the head and the bio, then the Projects card from data/projects.toml, the box the
-  page is for, and the "This site" box, whose values all come from the build. Both are dithered, as every box the site
-  draws is. The space between a project's name and description keeps them apart in reader mode and without CSS. The
-  source breaks, on a phone, after its owner's slash rather than at a hyphen in the repo's name, as Subscribe's feed
-  does on Feeds. Styles are prose.css and pages.css */}}
 {{- $gh := site.Params.repo }}
 {{- $projects := hugo.Data.projects.project }}
 {{ partial "page-head.html" . }}

@@ -1,12 +1,6 @@
-{{- /* The colophon, the post's footer: its one dither, as wide as the text column, with the source file as its label. One keyed
-  list: created is the front-matter date, and updated and commit come from the origin partial, with history at the
-  end of the commit row. An uncommitted post has neither yet. Under a 1px rule in edge, the words and the code blocks by
-  their title-bar names, most first. It reads the code map render-codeblock.html fills, so it goes after .Content.
-  Styles are in post.css, and the keyed list, which the keyed boxes share, in prose.css */}}
 {{- $gh := site.Params.repo }}
 {{- $file := printf "content/%s" .File.Path }}
 {{- $o := partialCached "origin.html" . .Path }}
-{{- /* words: the prose and headings a reader sees, not the code */}}
 {{- $words := slice }}
 {{- range partialCached "content-lines.html" . .Path }}{{ if ne .kind 2 }}{{ $words = $words | append .text }}{{ end }}{{ end }}
 {{- $code := .Store.Get "code" }}
@@ -20,9 +14,6 @@
 <dt>commit</dt><dd class="commit"><a class="hash" href="{{ $gh }}/commit/{{ .full }}">{{ .hash }}</a></dd><dd class="history"><a href="{{ $gh }}/commits/main/{{ $file }}" aria-label="History of {{ strings.TrimPrefix "posts/" $.File.Path }}">history</a></dd>
 {{- end }}
 </dl>
-{{- /* a map ranges in key order, so counting down gives most first, then by name. Each item is a nowrap span, so it
-  never breaks inside, and the dot after it is in the same span, so a line never starts with one. The line can only
-  break at the wbr after the dot. The span's close tag comes with the next item, or at the end */}}
 <p class="colophon-counts"><span>words <span class="count">{{ countwords (delimit $words " ") }}</span>
 {{- with $code }}<span class="separator">·</span></span><wbr><span>code blocks <span class="count">{{ len . }}</span>
   {{- range $n := seq (len .) 1 }}

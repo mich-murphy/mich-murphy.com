@@ -1,10 +1,3 @@
-{{- /* An image is a file in the post's bundle (content/posts/<name>/index.md, with the image beside it, linked by its
-  file name), or else in assets/. It gets its width and height, so the text doesn't move as it loads (an SVG has
-  neither), and loads and decodes without holding up the page. prose.css keeps it inside the column. As with a broken link (render-link.html), the build
-  fails on an image that:
-  - is remote, since the build can't know its size
-  - has no alt text
-  - isn't in the bundle or assets/ */ -}}
 {{- $where := .PageInner.File.Path -}}
 {{- $u := urls.Parse .Destination -}}
 {{- if or $u.IsAbs $u.Host -}}

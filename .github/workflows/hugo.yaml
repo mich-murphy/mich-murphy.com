@@ -1,22 +1,8 @@
-# Based on the official Hugo workflow:
-# https://gohugo.io/host-and-deploy/host-on-github-pages/
 name: Build and deploy
 env:
-  # The SHA-256 of the Hugo tarball the build job installs: the line for
-  # hugo_<version>_linux-amd64.tar.gz (not an extended or withdeploy one) in the
-  # release's hugo_<version>_checksums.txt, for the version in hugo.toml's
-  # [module.hugoVersion] min. Change it with that version; the README says how
   HUGO_SHA256: 45228f5a52eb118b0ca168068f01d7df0447314a24056f1d29667ed9fc368308
-
-  # The oxipng the build job installs for scripts/postbuild.py, which
-  # compresses the social cards with it: the version the flake's nixpkgs has,
-  # so CI and a local build write the same cards, and the SHA-256 of that
-  # release's oxipng-<version>-x86_64-unknown-linux-musl.tar.gz. Change both
-  # with the flake; the README says how
   OXIPNG_VERSION: 10.2.1
   OXIPNG_SHA256: 1813750ef592c5350ca79c88f98b2c0876d05c826dc7156245256d4255c1ad17
-
-  # Set the build time zone
   TZ: Australia/Sydney
 on:
   push:
@@ -24,12 +10,8 @@ on:
       - main
   pull_request:
   workflow_dispatch:
-# No permissions by default: each job asks for what it needs
 permissions: {}
 concurrency:
-  # One group per ref. A newer PR run cancels older runs of the same PR. On
-  # main a running deploy is never cancelled, but GitHub keeps only one
-  # pending run per group, so a newer main run replaces a pending one
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 defaults:
@@ -41,19 +23,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: read # to check out the repo
+      contents: read
     steps:
-      # The whole history, for each post's updated date (enableGitInfo in
-      # hugo.toml). The build never pushes, so the token isn't kept
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      # Installs the Hugo that hugo.toml pins (scripts/hugo-version.sh reads
-      # it). The tarball must match HUGO_SHA256, so a download that changed
-      # since the pin, or a pin changed without its checksum, fails here
       - name: Install Hugo
         run: |
           version=$(scripts/hugo-version.sh)
@@ -68,8 +45,6 @@ jobs:
           echo "${HOME}/.local/hugo" >> "${GITHUB_PATH}"
           "${HOME}/.local/hugo/hugo" version
 
-      # Installs the oxipng that OXIPNG_VERSION names, checked against
-      # OXIPNG_SHA256 as Hugo's tarball is against HUGO_SHA256
       - name: Install oxipng
         run: |
           tarball="${RUNNER_TEMP}/oxipng-${OXIPNG_VERSION}-x86_64-unknown-linux-musl.tar.gz"
@@ -83,46 +58,31 @@ jobs:
           echo "${HOME}/.local/oxipng" >> "${GITHUB_PATH}"
           "${HOME}/.local/oxipng/oxipng" --version
 
-      # As in the official workflow: git lists non-ASCII paths as they are,
-      # not quoted, so Hugo's git info finds them
+      # Git defaults core.quotepath=true, escaping non-ASCII paths and breaking Hugo GitInfo: https://git-scm.com/docs/git-config#Documentation/git-config.txt-corequotepath
       - name: Configure Git
         run: git config --global core.quotepath false
 
-      # The flags are in scripts/build.sh, which local builds run too. No
-      # --baseURL: hugo.toml's baseURL is the source of truth, and a different
-      # one would change every feed id. HUGO_BUILD_SHA is the build hash in the
-      # footer. On a pull request github.sha is GitHub's temporary merge
-      # commit, so use the head commit the author pushed
+      # On pull_request, github.sha is a synthetic merge commit: https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request
       - name: Build
         env:
           HUGO_BUILD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: scripts/build.sh
 
-      # Writes the homepage's size and the site's script into every footer,
-      # compresses the social cards, and fails on a script outside the index or
-      # a page over 13 KB gzipped, before anything is uploaded or deployed
       - name: Check page weight and scripts
         run: scripts/postbuild.py public
 
-      # Every run uploads the built site, so a pull request's build can be
-      # downloaded for preview; only the deploy job below is limited to main
       - name: Upload artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: ./public
 
-  # scripts/check.sh in the flake's ci shell, so CI runs the same linters, at
-  # the same versions, as a local `nix develop -c scripts/check.sh`, and checks
-  # the links of its own fresh build. It runs beside build, and deploy waits
-  # for both: a broken link or a failing check never ships
   lint:
     name: Lint
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: read # to check out the repo
+      contents: read
     steps:
-      # The whole history, for the link check's build, as above
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -138,12 +98,10 @@ jobs:
       - name: Check
         run: nix develop .#ci -c scripts/check.sh
 
-  # Pull requests and other branches only build; main deploys
   deploy:
     name: Deploy
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
-    # deploy-pages itself waits up to 10 minutes for the deployment
     timeout-minutes: 15
     needs: [build, lint]
     permissions:

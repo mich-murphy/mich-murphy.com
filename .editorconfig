@@ -1,5 +1,3 @@
-# Whitespace for every file in the repo, for editors that read EditorConfig (https://editorconfig.org). Ruff and Biome
-# have their own settings, which match these; shfmt takes its settings from the [*.sh] section
 root = true
 
 [*]
@@ -13,16 +11,15 @@ indent_size = 2
 [*.py]
 indent_size = 4
 
-# Two spaces at the end of a line are a line break in Markdown
+# CommonMark hard line breaks use two trailing spaces: https://spec.commonmark.org/0.31.2/#hard-line-breaks
 [*.md]
 trim_trailing_whitespace = false
 
-# shfmt: two-space indents, with each case pattern indented inside its case
 [*.sh]
 indent_size = 2
 switch_case_indent = true
 
-# Monaspace's license text, copied as it's released
+# Preserve upstream SIL OFL 1.1 license text verbatim.
 [LICENSE-Monaspace.txt]
 trim_trailing_whitespace = false
 insert_final_newline = false

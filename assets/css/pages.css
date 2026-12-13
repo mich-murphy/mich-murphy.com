@@ -1,8 +1,3 @@
-/*
- * The boxes on the pages that aren't posts (about.html, feeds.html), as wide as the text column: the keyed boxes
- * (This site, Subscribe), whose list is laid out in prose.css as the colophon's is, and the Projects and Feeds I read
- * cards. The last box sits as far above the footer as any page's.
- */
 @layer components {
   .key-values,
   .projects,
@@ -10,7 +5,6 @@
     position: relative;
   }
 
-  /* a value that can't break, like a URL, breaks anywhere rather than run out of the box */
   .key-values {
     margin-block: var(--stack) 40px;
 
@@ -27,7 +21,6 @@
     }
   }
 
-  /* Subscribe's feed address reads as the values around it, and one click selects all of it and nothing else */
   .url {
     padding: 0;
     background: none;
@@ -36,14 +29,12 @@
     user-select: all;
   }
 
-  /* the cards list their rows in bare uls, with role=list, since WebKit exposes a ul without markers as a group */
   :is(.projects, .blogroll) ul {
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  /* Projects: each project's name, linked, over its description in muted, with hairlines between */
   .projects {
     margin-top: var(--stack);
 
@@ -71,12 +62,6 @@
     }
   }
 
-  /*
-   * Feeds I read: a list keyed by topic, each feed's name, linked, at the left and its host in muted at the right.
-   * No column gap, so the hairlines between topics run unbroken across both columns. The host's auto margin keeps
-   * it at the right when it wraps under a long name. On phones the topic goes above its feeds, and each host under
-   * its name.
-   */
   .blogroll {
     margin-top: var(--stack);
 
