@@ -1,9 +1,3 @@
-{{- /* A post's structured data for search engines: a schema.org BlogPosting with the properties Google recommends for
-  an article (https://developers.google.com/search/docs/appearance/structured-data/article). datePublished is the
-  front-matter date, and dateModified the post's updated date from the origin partial, as its colophon shows it, but
-  never earlier than datePublished, as in the feeds. The author links to About and is the same person as the GitHub
-  account, the description is the post's summary, and the image is its social card. Call it with a dict of the post
-  (page) and its card (card). In a JSON-LD script, html/template writes the dict as JSON */}}
 {{- $p := .page }}
 {{- $origin := partialCached "origin.html" $p $p.Path }}
 {{- $published := $p.Date }}

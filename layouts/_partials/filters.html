@@ -1,9 +1,3 @@
-{{- /* The index's filters, for the tag and year menus: each tag, busiest first and then by name, then each year, newest
-  first. Each is a dict: k, the kind (tag or year, as in the rows' data-tag and data-year); v, the value (a tag's slug,
-  as tag-slug.html gives it, or the year); id, the fragment that filters by it (the slug, or the
-  year after a y, so a year can't take a tag's id); and n, how many posts it has. home.html lists them in the menus,
-  posts-card.html writes a hidden target for each, and home-filters.css writes the rules that filter without a script. A
-  tag can't take an id home already has. It depends only on the site, so call it as partialCached "filters.html" . */}}
 {{- $out := slice }}
 {{- range site.Taxonomies.tags.ByCount }}
   {{- $slug := partial "tag-slug.html" .Page }}

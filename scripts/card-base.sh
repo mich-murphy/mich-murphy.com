@@ -1,13 +1,4 @@
 #!/usr/bin/env bash
-# Draws the social card's bases, assets/images/card-base-1.png, -2.png and
-# -3.png: scripts/card-base.sh
-# Each fills scripts/card-base.html with Argon Regular (static/fonts), the
-# header's mark (layouts/_partials/mark.html) and its number of title lines,
-# which sizes the box, and screenshots it with headless Chrome at exactly
-# 1200x630. Rerun it after changing any of those, and commit the PNGs: the
-# build draws each post's title and date on the one whose box fits the title
-# (layouts/_partials/social-card.html). It runs on macOS and Linux, with the
-# browser CHROME names, or else the first of Google Chrome and Chromium it finds
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -29,12 +20,10 @@ tmp=$(mktemp -d)
 pid=
 trap 'if [ -n "$pid" ]; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi; rm -rf "$tmp"' EXIT
 
-# The font goes in as a data URI, since Chrome won't load a font into a file://
-# page from another file. The mark is the partial's <svg>, without its comment
 sed -n '/^<svg/,/^<\/svg>/p' layouts/_partials/mark.html >"$tmp/mark.svg"
+# Chrome blocks cross-file @font-face loads on file:// opaque origins: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS/Errors/CORSRequestNotHttp
 font=$(base64 <static/fonts/MMAr-Regular.woff2 | tr -d '\n')
 
-# The dark value of a palette token in main.css, the palette's one source
 dark() {
   local value
   value=$(sed -nE "s/^ *--$1: light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\);.*/\2/p" assets/css/main.css)
@@ -48,7 +37,6 @@ bg=$(dark bg)
 fg=$(dark fg)
 muted=$(dark muted)
 
-# The box's numbers, as key=value pairs, from data/card.toml, which social-card.html reads too
 geometry=$(sed -nE 's/^([a-z0-9_]+) *= *([0-9]+) *$/\1=\2/p' data/card.toml | tr '\n' ' ')
 for key in box_left box_width base pitch centre2; do
   case " $geometry" in
@@ -74,9 +62,6 @@ for lines in 1 2 3; do
     }
   ' scripts/card-base.html >"$tmp/card-base.html"
 
-  # Chrome can keep running after it writes the screenshot, so wait for its
-  # "written to file" line (for up to 30 seconds) and then stop it. Each run
-  # gets a new profile
   "$chrome" --headless --disable-gpu --hide-scrollbars --no-first-run --no-default-browser-check \
     --use-mock-keychain --user-data-dir="$tmp/profile-$lines" --force-device-scale-factor=1 \
     --window-size=1200,630 --screenshot="$tmp/card.png" "file://$tmp/card-base.html" 2>"$tmp/chrome.log" &

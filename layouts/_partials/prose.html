@@ -1,4 +1,2 @@
-{{- /* A page's content in .prose (prose.css), under its head, on posts and the other pages (page.html, about.html,
-  feeds.html). WebKit exposes a ul with list-style:none as a group, not a list, unless it has role=list. Goldmark writes
-  bare <ul> and escapes it in code, so this only meets real lists. ol keeps its numbers, so it stays a list */}}
+{{- /* WebKit strips list semantics on list-style:none unless role=list is set: https://bugs.webkit.org/show_bug.cgi?id=170179 */ -}}
 <div class="prose">{{ replace .Content "<ul>" `<ul role="list">` | safeHTML }}</div>

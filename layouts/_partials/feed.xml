@@ -1,14 +1,3 @@
-{{- /* An Atom 1.0 feed of posts with their full text, newest first. Home's, at /atom.xml, has every
-  post (home.atom.xml), and a tag's, at /tags/<tag>/atom.xml, has that tag's (term.atom.xml). Call it with a dict of
-  the page the feed belongs to and its pages; only posts are listed, with no limit. Readers key on the ids, which match
-  the Zola feed's: the feed's is its own address, and an entry's is the post's, with its trailing slash. published is
-  the front-matter date, and updated is the post's updated date from the origin partial, as its colophon shows it, but
-  never earlier than published; the feed's updated is its newest entry's. A date that is only a day, which Hugo reads
-  as midnight in the site's time zone, is written as midnight UTC, as Zola wrote it, so an entry whose dates haven't
-  changed keeps the values readers already have. A date from git keeps its time and offset. The content is the post as
-  its page shows it, with root-relative links and sources made absolute, since a reader would resolve them against the
-  feed's address, and without the spans that are there only for the site's CSS, which a reader doesn't have: the code's
-  comments and strings, and its window's label or path */}}
 {{- $p := .page }}
 {{- $self := ($p.OutputFormats.Get "atom").Permalink }}
 {{- $title := site.Title }}
@@ -21,24 +10,17 @@
     {{- if eq ($t.Format "15:04:05") "00:00:00" }}{{ $t = time.AsTime (printf "%sT00:00:00Z" ($t.Format "2006-01-02")) }}{{ end }}
     {{- $e = merge $e (dict $k $t) }}
   {{- end }}
-  {{- /* A commit on a post's day-only date, before 10:00 in Sydney (11:00 in summer), is still the day before in UTC,
-    so it would come out earlier than published. updated is never earlier than published */}}
   {{- if $e.updated.Before $e.published }}{{ $e = merge $e (dict "updated" $e.published) }}{{ end }}
   {{- $entries = $entries | append $e }}
 {{- end }}
-{{- /* a root-relative href or src, but not a protocol-relative one (//host) */}}
 {{- $root := `(\s(?:href|src)=")/([^/])` }}
 {{- $abs := printf "${1}%s${2}" site.Home.Permalink }}
-{{- /* a span with only a class and only text in it, as render-codeblock.html writes them */}}
 {{- $span := `<span class="[^"]*">([^<]*)</span>` }}
 {{- printf `<?xml version="1.0" encoding="utf-8"?>` | safeHTML }}
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="{{ site.Language.Locale }}">
 <title>{{ $title }}</title>
 <subtitle>{{ site.Params.description }}</subtitle>
 <link rel="self" type="application/atom+xml" href="{{ $self }}"/>
-{{- /* A tag's feed links to its tag page, /tags/<tag>/, not to /#<tag>, where that page sends a browser. The tag page
-  keeps its address if the index changes, and it links back to this feed. A reader that fetches /#<tag> gets /, which
-  links to the site's feed instead */}}
 <link rel="alternate" type="text/html" href="{{ $p.Permalink }}"/>
 <id>{{ $self }}</id>
 {{- with sort $entries "updated" "desc" }}

@@ -1,12 +1,4 @@
-/*
- * A post's code windows (render-codeblock.html), colophon (colophon.html), Older and Newer (pn.html) and Contents
- * (contents.html). The head, the prose and the colophon's keyed list are in prose.css, which About and Feeds share.
- */
 @layer components {
-  /*
-   * In a callout, a code window that ends it sits as far above the frame as a paragraph does, and one that opens it
-   * leaves just enough room for its own label under the callout's.
-   */
   .callout .frame {
     & > :last-child {
       margin-bottom: 1.15em;
@@ -17,11 +9,6 @@
     }
   }
 
-  /*
-   * Code windows: an fg frame on the code ground, with no dither. A file's path goes in an inverted title bar, and
-   * a block without one has its language cut into the border. The bar keeps its rule in forced colours, which drop
-   * its ground.
-   */
   .code-window {
     position: relative;
     margin: 1.7em 0;
@@ -39,20 +26,10 @@
       overflow-wrap: anywhere;
     }
 
-    /*
-     * The label sits 0.8em above the frame's inside edge, so its ground is the page's down to there, through the
-     * border it cuts, and the code's below, rather than a tab of the page's ground hanging into the code. Forced
-     * colours drop the gradient, and the plain ground under it takes over.
-     */
     & > .legend {
       background-image: linear-gradient(var(--bg) 0.8em, var(--code-bg) 0.8em);
     }
 
-    /*
-     * Long lines scroll inside the frame. The scroll hint is a soft edge where a line runs past it: fg shadows fixed
-     * to the box, which the local layers in the code cover at each end. The pre is focusable, so it scrolls from the
-     * keyboard; its ring goes inside the frame, since in light both are fg and a ring on the frame would vanish.
-     */
     & pre.code {
       margin: 0;
       padding: 12px 17px 13px;
@@ -75,12 +52,6 @@
       padding-top: 21px;
     }
 
-    /*
-     * Two-tone syntax: comments and strings, and everything else plain. These are Chroma's token classes. A comment
-     * is a note in the author's hand; a hashbang and preprocessor lines take the comments' colour, but they're
-     * instructions to the machine, so they stay in the code's face. render-codeblock.html keeps only the spans of
-     * the classes named here (layouts/_partials/code-tokens.html reads them), so keep these rules last in .code-window.
-     */
     & :is(.c, .c1, .ch, .cm, .cp, .cpf, .cs) {
       color: var(--comment);
     }
@@ -94,11 +65,6 @@
     }
   }
 
-  /*
-   * The colophon: the post's only dithered box, as wide as the text column, all in the machine face. The source file is its
-   * label, which wraps inside the frame. One keyed list (prose.css), with history at the end of the commit row; then
-   * the words and code blocks under a hairline, split by dots.
-   */
   .colophon {
     margin-top: 56px;
     font-family: var(--font-machine);
@@ -117,10 +83,6 @@
       text-align: right;
     }
 
-    /*
-     * Phones: history drops under the hash, with 24px between their centres (WCAG 2.5.8), and a path label that
-     * wraps to two lines clears the first row.
-     */
     @media (width <= 37.5em) {
       & .frame {
         padding-top: 39px;
@@ -153,12 +115,6 @@
     }
   }
 
-  /*
-   * Older and Newer (pn.html): the neighbours' file names at the two ends of the text column, in muted, inverting on
-   * hover like any link. When the two don't fit, the name's span takes the ellipsis, so the arrow always shows; on
-   * phones they stack, older at the left and newer at the right. 32px under the colophon's frame (about 24px to the
-   * eye, past the dither), with 28px under them to the footer's rule.
-   */
   .post-nav {
     display: flex;
     column-gap: 3ch;
@@ -208,23 +164,6 @@
     padding-bottom: 28px;
   }
 
-  /*
-   * Contents (contents.html): one nav, and two ways to show it, split at 1280px. That breakpoint is in px, unlike the
-   * others, because what it measures is: the column and the rail are px wide, and an em breakpoint would follow the
-   * browser's font size, so a small one would bring the rail in with no room for it.
-   * - 1280px and up, with any pointer: the rail, always open in the left margin, beside the column and never over it.
-   * - narrower: a status bar fixed to the foot of the window, showing the current section's title, which opens the
-   *   same list as a sheet above it while #toc is the target.
-   *
-   * The current section comes from :target-current (Chrome and Edge 140+). Its row is marked, h3s fold under the h2
-   * you are in, and the bar names it. Those rules sit in their own @supports blocks, because a browser that doesn't
-   * know the pseudo-class drops a whole rule; there nothing is marked, every h3 shows, and the bar says Contents.
-   *
-   * Two lists carry the headings. The ticks are scroll markers for the current section: aria-hidden, tabindex=-1, one
-   * empty-looking link per heading (its title is inside, for the bar to show). The Contents list is the one for
-   * keyboards and screen readers. The head's anchor comes first in both, hidden, so nothing is current until the
-   * first heading.
-   */
   .ticks,
   .contents-list {
     margin: 0;
@@ -233,10 +172,6 @@
     scroll-target-group: auto;
   }
 
-  /*
-   * The ticks are rendered but clipped to a pixel, since a scroll marker needs a box. The head's anchor stays that
-   * way in both lists, so it outranks the list's own li rules by naming them.
-   */
   .ticks,
   :is(.ticks, .contents-list) .head-anchor {
     position: absolute;
@@ -248,36 +183,16 @@
     clip-path: inset(50%);
   }
 
-  /* a link's own ground, or a:hover would invert one of the ticks */
   .ticks a {
     background: none;
   }
 
-  /* the target that opens the sheet: empty and fixed to the top of the window, so following the button scrolls nothing */
   #toc {
     position: fixed;
     top: 0;
     left: 0;
   }
 
-  /*
-   * The reading meter: an 8px band of the dither, as the status bar's top edge, and on the rail as a gauge row under
-   * the list with the percentage after it (1280px and up, below); the sheet has the percentage cut into its frame's
-   * top edge. --p is the window's scroll position, 0 to 100, and a steps(20) animation on the root's scroll timeline
-   * moves it in twenty whole steps, so the meter fills cell by cell (5% a cell) and never smoothly. The animation runs on the three elements that read --p (the rail's box, and the bar's
-   * open and close buttons), not on :root: an inherited property animated on the root restyles the whole document
-   * twenty times over a read, where here it restyles only those and their pseudo-elements (under half the style time
-   * over a full scroll of the longest post). scroll(root) is still the window's scroller, wherever it is named. The
-   * empty cells are the tile (2 of 16 dots) in ink (--mt, which falls back to --fg), the same tile and tone as the
-   * boxes' shadows, so the site has one static dither and no pale one; the read cells are 8 of 16 in the text colour
-   * (--mc), the middle rung of the ladder of the tile's own shifts, as a rail of dense and sparse block glyphs would
-   * be: two rows of the tile at a denser rung read as a solid bar. The track is a gradient under a mask of six tile
-   * layers, the first for the empty cells and the last four for the read ones, intersected with the gradient's stop.
-   * Every list in the mask is spelt out, since a short one repeats and would put the wrong layer in the wrong place.
-   *
-   * Reduced motion doesn't remove it: a scroll timeline moves only as you scroll, and the steps are discrete, so there
-   * is no animation to take away. Without scroll timelines the whole meter is off, and so is the percentage.
-   */
   @property --p {
     syntax: "<integer>";
     inherits: true;
@@ -309,11 +224,6 @@
       }
     }
 
-    /*
-     * p2 and pr are the meter's two rungs of the tile's ladder (main.css), as mask-position lists: p2 is the one
-     * layer of the empty cells (2 of 16), and pr is the four layers of the read ones, each on a pair of cells of its
-     * own (8 of 16). Only the meter has them, so they are defined here and not on :root.
-     */
     :is(.contents-box, .contents-open, .contents-close)::after {
       --p2: 0 0;
       --pr: 0 0, 2px 0, 1px 1px, 3px 1px;
@@ -341,12 +251,6 @@
     }
   }
 
-  /*
-   * The box: its label in capitals in the machine face, cut into the frame's top edge, over a 1px frame in ctl, not
-   * fg like a box's. A Contents frame is a sheet rather than a box in the text, so it takes a control's tone, and its
-   * label is the one legend in capitals, as Contents is the one thing that is a control and not a box. The rail has no
-   * frame at all (1280px and up, below): it is navigation, like the header's nav, and its label sits over the list.
-   */
   .contents-box {
     position: relative;
 
@@ -364,25 +268,6 @@
     }
   }
 
-  /*
-   * The headings as a tree drawn in CSS, not in glyphs: Krypton has no box-drawing glyphs, and a row of glyphs leaves
-   * gaps between lines. Each link carries its branch. ::before is the top-level trunk, a 1px line down the left that
-   * runs the whole height of the row (so it runs through a wrapped line and meets the next row's), with a stub across
-   * to the text at the first line's middle; the last h2's trunk stops at its stub. An h3 is one step in, with its own
-   * trunk and stubs (::after), and the top-level trunk passes behind it while a later h2 is to come. The first branch
-   * starts at its stub. --rp is the link's padding above and below, so the stub finds the first line's middle (0.5lh);
-   * --row is the least height of a row, 36px for a finger on the sheet and 24px for a pointer on the rail, both clear
-   * of WCAG 2.5.8's 24px. --tl is the trunk's
-   * tone and --tc the stub's, both ctl like the frame so the tree is the one tone, 3:1 on the ground (WCAG 1.4.11);
-   * they are two names so a marked row can turn only its own stub to ink, and forced colours can set each.
-   *
-   * Every mark on a row is drawn on one box: the link, with 4px either side of its text, which the li's padding gives
-   * back, so nothing moves and each stub ends on the box's edge. The current row is bold in ink (Argon's bold has the
-   * same advance, so nothing moves) with its stub in ink, and no tint: hover's inversion is the one filled box, so
-   * nothing can pass for it. Hover inverts the box as any link inverts, the current row too, and its stub turns to ink
-   * so the branch meets it; the focus ring is drawn just inside the box's edge, where it neither crosses the stub nor
-   * overlaps the rows above and below.
-   */
   .contents-list {
     --rp: 6px;
     --row: 36px;
@@ -480,7 +365,6 @@
         --tc: var(--fg);
       }
 
-      /* bold for where you are; hover still inverts it as any other row, so its text doesn't vanish into the fg */
       & a:target-current {
         font-weight: 700;
 
@@ -491,23 +375,6 @@
     }
   }
 
-  /*
-   * Narrower than 1280px: the status bar, fixed to the foot of the window: the meter's 8px band as its top edge, in
-   * place of a border, over a 44px strip (plus the safe area). The button is stretched across it, so a tap anywhere
-   * opens the list, with the menu icon at the right. Over the strip, the ticks' own line of text (aria-hidden, so the
-   * page is still read once): only the current section's title, which is the one tick :target-current picks, the
-   * others rendered but see-through, and which gives way to the ellipsis. Before the first heading, and always in a
-   * browser without :target-current, it reads Contents, the button's own name (the link's hidden text), so the bar is
-   * never blank. While it shows a title, the button reads as an icon with a status beside it, and its name is still
-   * Contents.
-   *
-   * The list opens above it as a sheet, while #toc is the target: a 1px ctl edge as wide as the window, up to 640px,
-   * with Contents cut into it and the dim behind it; rows of 36px at 15px. A tap on the dim, or ✕ where the menu icon
-   * was, links to #_, which matches nothing, so it closes without scrolling. Picking a heading changes the target,
-   * which closes it too. A closed sheet is hidden with visibility, which waits for the fade, so its links take no tap
-   * or focus. The page ends 64px lower, so the footer stays reachable above the bar, and focus scrolls clear of it.
-   * The ring is drawn inside the button, where the window's edge doesn't clip it.
-   */
   @media (width < 1280px) {
     body:has(.contents) {
       padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
@@ -624,7 +491,6 @@
 
     @supports selector(:target-current) {
       .ticks {
-        /* from the first heading on, the title takes the label's place */
         &:has(li:not(.head-anchor) a:target-current)::before {
           content: none;
         }
@@ -643,10 +509,6 @@
       z-index: 21;
       width: min(100%, 640px);
       margin-inline: auto;
-      /*
-       * a band of the ground above the frame, under the half of its label that stands above the top edge, so the
-       * dimmed page doesn't show through around the label
-       */
       padding-top: 12px;
       background: var(--bg);
       visibility: hidden;
@@ -665,10 +527,6 @@
       }
     }
 
-    /*
-     * the bar under the sheet carries the meter, so the sheet has only the percentage, cut into the frame's top edge
-     * opposite the label
-     */
     .contents-box::before {
       position: absolute;
       top: -0.8em;
@@ -682,7 +540,6 @@
       display: none;
     }
 
-    /* the page dims behind the open sheet, so frames under it fall back, without the tap's grey flash */
     .contents-dim {
       position: fixed;
       inset: 0;
@@ -721,10 +578,6 @@
       }
     }
 
-    /*
-     * When the keyboard leaves the sheet for the page, the sheet closes, so it never covers what has focus (WCAG
-     * 2.4.11): without a script there's no Esc to close it in place.
-     */
     body:has(:is(.site-header, main, .site-footer) :focus-visible) #toc:target {
       & ~ .contents-open {
         display: flex;
@@ -741,7 +594,6 @@
       }
     }
 
-    /* the sheet's fade is the only animation here, and goes */
     @media (prefers-reduced-motion: reduce) {
       .contents-popover,
       .contents-dim,
@@ -751,30 +603,8 @@
     }
   }
 
-  /*
-   * 1280px and up, with any pointer: the rail. Its right edge is one 24px gutter from the column's left edge (the
-   * column starts where the header's mark does), and its width is the margin less that gutter and a 16px edge: 240px
-   * at most, 214px at 1280, where the margin is 254px. Nothing in the column or its code windows reaches into the
-   * left margin, so the rail never covers text. The nav is a zero-height sticky box in the page's flow right under
-   * the header, so the rail starts level with the top of the post (40px under the header's rule, the h1's top) and
-   * holds 24px from the window's top as you scroll. It is before main in the DOM and on the page's left, so the
-   * keyboard meets it first, in reading order. The rail is unframed, as the header's nav is: its label, only
-   * Contents (the count would disagree with the folded list), sits 12px over the list, its top level with the h1's,
-   * and the tree starts at the rail's left edge. A long list scrolls inside its own box, which is never taller than the
-   * window.
-   *
-   * The meter is a gauge row 16px under the list: an 8px bar, two rows of the tile, and the percentage after it,
-   * 8px on, right-aligned in 4ch so the bar keeps its length from 0% to 100%, its line centred on the bar without
-   * adding to the row's height.
-   *
-   * The h3s show only under the h2 you are in: the others fold to nothing, though they stay in the keyboard's and
-   * the screen reader's list, and open as the keyboard passes. A folded row is a clipped box of no height, and an
-   * open one is whole again, so the focus ring isn't clipped. The group is the current h2 and its h3s up to the
-   * next h2, whether the current one is the h2 or one of its h3s, and a focused link counts as current.
-   */
   @media (width >= 1280px) {
     .contents {
-      /* the rail's width: the left margin less the column's gutter and a 16px edge, 240px at most */
       --rw: min(240px, calc(50% - var(--wrap) / 2 - 16px));
 
       position: sticky;
@@ -830,7 +660,6 @@
       }
     }
 
-    /* the trunk on the rail's left edge, under the label and over the gauge, with the h3s' trunk the same 18px in */
     .contents-list {
       --rp: 3px;
       --row: 24px;
@@ -850,7 +679,6 @@
         overflow: hidden;
       }
 
-      /* the h3s after the current h2, the current h3, and the h3s after and before it, each up to the next h2 */
       .contents-list
         :is(
           .level-2:has(> a:is(:target-current, :focus-visible))
@@ -868,11 +696,6 @@
     }
   }
 
-  /*
-   * Forced colours drop backgrounds, and the tree's trunks are borders but its stubs and the meter are backgrounds,
-   * so they are kept: the tree in CanvasText, the current stub in Highlight as a native control marks what's
-   * selected (with the bold text), and the meter's read cells in Highlight over GrayText.
-   */
   @media (forced-colors: active) {
     .contents-list {
       --tl: CanvasText;

@@ -1,19 +1,8 @@
-/*
- * Home only: the intro, the Search frame with its filter menus, and search's matches in the Posts card. The card
- * itself is posts-card.css, which 404 shares, and filtering without the script is home-filters.css.
- */
 @layer components {
   .intro {
     max-width: 64ch;
   }
 
-  /*
-   * Search: a dithered frame above the Posts card. Its first row is the box, the frame's title bar: fzf's > prompt,
-   * the input, and the 3/17 count while there's a query, over a rule that runs the frame's width. The key that
-   * focuses it is cut into the frame's top border at the right, facing the Search label. The box needs the script, so
-   * it ships hidden. It's a flex row, which would beat the hidden attribute, so hidden takes a rule of its own, as do
-   * the rows the script hides. pad-x is the frame's side padding, which the box's rule runs out across.
-   */
   .search-frame {
     --pad-x: 19px;
 
@@ -34,11 +23,6 @@
     display: none;
   }
 
-  /*
-   * The box's rule is a frame's part, as a code window's title bar's is, so it's ink at 1px, like the frame around
-   * it. The row sits 15px under the frame's top border and 13px over the rule, a pixel more above for the label that
-   * the top border carries.
-   */
   .search-box {
     display: flex;
     align-items: baseline;
@@ -52,11 +36,6 @@
       color: var(--muted);
     }
 
-    /*
-     * Focused, the box shows it as the frame's own parts do: the rule under it turns to the focus colour, 1px thicker
-     * with 1px less padding so nothing moves (the one 2px line that isn't a ring), and the prompt takes the text colour
-     * from the muted it rests in, as a terminal's wakes up. The input drops its ring for them (below).
-     */
     &:has(.search-input:focus-visible) {
       padding-bottom: 12px;
       border-bottom: 2px solid var(--focus);
@@ -66,13 +45,11 @@
       }
     }
 
-    /* the key hint shows while focus is elsewhere: in the box, it has done its job */
     &:focus-within .search-key {
       display: none;
     }
   }
 
-  /* the box takes the body's 17px, over the 16px under which iOS zooms into a field */
   .search-input {
     flex: 1;
     min-width: 0;
@@ -85,7 +62,6 @@
     appearance: none;
     outline-offset: 4px;
 
-    /* the box's rule shows focus instead; forced colours, which recolour the rule, keep the ring */
     @media (forced-colors: none) {
       &:focus-visible {
         outline: none;
@@ -102,12 +78,6 @@
     }
   }
 
-  /*
-   * The key hint, cut into the frame's top border at the right as the Search label is at the left, in the machine's
-   * face since it names a key. It's placed against the frame's padding box, inside the border, so it sits a pixel up
-   * and in from the label's offsets to match them. A phone or tablet with only a touchscreen has no key to press, so
-   * it shows no hint.
-   */
   .search-key {
     position: absolute;
     top: calc(-0.8em - 1px);
@@ -123,7 +93,6 @@
     }
   }
 
-  /* the count is the machine's */
   .search-count {
     flex: none;
     color: var(--muted);
@@ -136,15 +105,6 @@
     }
   }
 
-  /*
-   * Under the box's rule, the filters: two menus, "tag: all" and "year: all". Each is a details, named so only one is
-   * open at a time, whose list opens under the row, over the posts. Each choice has its count, how many posts the list
-   * would show with it instead, and one that would show none is off. A menu that's set is inverted, with a × that
-   * clears it, and so is its choice, or all while it isn't set. home-filters.css does the same without the script.
-   * The row sits 12px under the rule and 12px over the frame's bottom border (its 9px margin and the frame's 3px).
-   * --tap is the height of a menu, its × and a choice in its list: 24px for a pointer, WCAG 2.5.8's least, and 32px
-   * on a phone, for a finger.
-   */
   .filters {
     --tap: 24px;
 
@@ -157,16 +117,11 @@
     font-size: var(--text-sm);
     line-height: var(--tap);
 
-    /* filter labels the pair, so it stands a little further off them (2ch) than they stand apart (1.5ch) */
     & .key {
       margin-right: 0.5ch;
       color: var(--muted);
     }
 
-    /*
-     * phones: the menus share the row half and half, each with its caret at its right, and the frame's Search label
-     * does for the filter key, which would take a column of its own and leave the menus too narrow for their values
-     */
     @media (width <= 37.5em) {
       --tap: 32px;
 
@@ -180,7 +135,6 @@
     }
   }
 
-  /* a value too long for its row or its half, like nixos-anywhere at 390px, ellipsises and keeps the × in view */
   .filter {
     display: flex;
     min-width: 0;
@@ -209,7 +163,6 @@
         display: none;
       }
 
-      /* a 7x4 triangle, which flips while the menu is open */
       &::after {
         content: "";
         align-self: center;
@@ -247,7 +200,6 @@
     }
   }
 
-  /* the ×'s line is its menu's height less its borders, so the two are one height */
   .filter-clear {
     display: none;
     padding: 0 0.8ch;
@@ -268,10 +220,6 @@
     display: block;
   }
 
-  /*
-   * The list hangs from the frame: its top border lies on the frame's bottom one, 12px under the row (the row's 9px
-   * margin and the frame's 3px bottom padding), so the two read as one line rather than two a few pixels apart.
-   */
   .filter-popover {
     position: absolute;
     top: calc(100% + 12px);
@@ -284,10 +232,6 @@
     line-height: 24px;
   }
 
-  /*
-   * Phones take two columns, half as far apart, with tighter choices and their counts a size down (below), so that
-   * nearly every tag fits whole beside its count at 390px
-   */
   .filter-choices {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(19ch, 1fr));
@@ -299,7 +243,6 @@
     }
   }
 
-  /* on phones, years run down the two columns, newest first, so they read in order rather than across and back */
   .filter-year .filter-choices {
     grid-template-columns: repeat(auto-fill, minmax(12ch, 1fr));
 
@@ -315,10 +258,6 @@
     }
   }
 
-  /*
-   * A choice is its value, then its count in brackets, nixos (11) and 2024 (4), so a year's count can't be read as
-   * more of the year, as it could when the counts were set apart at the columns' right
-   */
   .filter-choice {
     display: flex;
     align-items: center;
@@ -352,7 +291,6 @@
       }
     }
 
-    /* a name too long for its column, like nixos-anywhere at 375px, ellipsises and keeps its count in view */
     & > span:first-child {
       overflow: hidden;
       text-overflow: ellipsis;
@@ -376,7 +314,6 @@
     }
   }
 
-  /* a menu that's set, and the choice that's applied, are inverted */
   .filter-menu > summary:has(b:not(:empty)),
   .filter-choice[aria-current] {
     --muted: var(--bg);
@@ -386,10 +323,6 @@
     color: var(--bg);
   }
 
-  /*
-   * A match in the Posts card: its words marked in the title and, when the title lacks one, the line that has it,
-   * linking to its section. An excerpt inverts on hover like any link. When nothing matches, the card says so.
-   */
   .post-row .excerpt {
     grid-column: 1 / -1;
     margin-top: 1px;
@@ -425,15 +358,10 @@
     }
   }
 
-  /*
-   * Home's Posts card is tighter than 404's, 6px above and below each row. The row you hover or focus is marked as
-   * any link is, by its title's underline: nothing is drawn behind the text.
-   */
   .posts-card .post-row {
     padding-block: 6px;
   }
 
-  /* forced colours drop backgrounds, so the menus keep their inversion in system colours, and marks take the system's */
   @media (forced-colors: active) {
     .filters {
       --fg: CanvasText;

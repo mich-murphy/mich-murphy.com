@@ -1,19 +1,8 @@
-/*
- * The Posts card (posts-card.html), on home and on 404, which shows it under its box (404.html). Search's matches in
- * the card are home's, in home.css.
- */
 @layer components {
-  /* 404's box opens the page, so it sits near the top, as wide as the card under it */
   main > .visually-hidden:first-child + .callout {
     margin-top: 10px;
   }
 
-  /*
-   * One row per post: the title, then the date in muted at the right, with hairlines between rows. When home's
-   * filters hide the first rows, the first one on show would bring its hairline to the top of the list, so the
-   * list's top 2px are clipped: the list can start between pixels, and a 1px clip there leaves half the rule showing.
-   * The first row's 8px padding has room for it.
-   */
   .posts-card {
     margin-top: var(--stack);
 
@@ -36,7 +25,6 @@
       border-top: 1px solid var(--edge);
     }
 
-    /* titles don't invert, and are underlined only while their row is hovered */
     & .post-row .post-title a {
       text-decoration: none;
 
@@ -59,7 +47,6 @@
     align-items: baseline;
     padding-block: 8px;
 
-    /* a word longer than the row, like an option path, breaks rather than run out of the card */
     & .post-title {
       overflow-wrap: anywhere;
     }
@@ -72,7 +59,6 @@
       text-align: right;
     }
 
-    /* phones: the date goes under its title */
     @media (width <= 37.5em) {
       grid-template-columns: minmax(0, 1fr);
 

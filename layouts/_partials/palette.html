@@ -1,5 +1,3 @@
-{{- /* The palette's light and dark values, read from main.css's tokens so it stays their one source: a dict of bg, fg
-  and muted, each a dict of light and dark. Call it as partialCached "palette.html" "palette" */}}
 {{- $css := (resources.Get "css/main.css").Content }}
 {{- $out := dict }}
 {{- range $name := slice "bg" "fg" "muted" }}
