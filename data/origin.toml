@@ -1,7 +1,7 @@
 # Each post's last commit before the move from Zola (6f2b864), from git log -1 -- blog/content/<post>.md, keyed by
 # the post's file name. The move recorded every post as a rename, and Hugo's git info stops at a rename, so a post
 # whose later commits are all bulk ones falls back to this (layouts/_partials/origin.html). Dates are the commits'
-# author dates, all made in Sydney
+# author dates
 
 [backup-solutions-nixos]
 date = 2023-04-22
