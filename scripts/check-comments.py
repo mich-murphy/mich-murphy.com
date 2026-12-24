@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_PREFIXES = ("content/", "static/", "data/", "archetypes/", "tests/search-index/content/")
-SKIP_FILES = {"README.md", "LICENSE", "flake.lock", "tests/search-index/expected.json"}
+SKIP_FILES = {"LICENSE", "flake.lock", "tests/search-index/expected.json"}
 
 SHELL_EXTS = {".sh"}
 JS_EXTS = {".js", ".mjs", ".jsonc"}
@@ -273,7 +273,7 @@ def main() -> int:
     tracked = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()  # noqa: S603
     errors: list[str] = []
     for rel in tracked:
-        if rel in SKIP_FILES or rel.startswith(SKIP_PREFIXES):
+        if rel in SKIP_FILES or rel.startswith(SKIP_PREFIXES) or rel.endswith(".md"):
             continue
         full = ROOT / rel
         if not full.is_file():

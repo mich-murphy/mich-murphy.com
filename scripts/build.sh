@@ -12,7 +12,7 @@ have=${have%% *}
 have=${have%%[-+]*}
 if [ "$have" != "$want" ]; then
   echo "build: hugo.toml pins Hugo $want, but $(command -v hugo) is $have." >&2
-  echo "build: install Hugo $want, or update the pin as the README says" >&2
+  echo "build: install Hugo $want, or update the pin as described in docs/maintenance.md" >&2
   exit 1
 fi
 

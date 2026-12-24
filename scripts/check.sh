@@ -32,7 +32,7 @@ check_oxipng() {
   want=$(sed -nE 's/^ *OXIPNG_VERSION: *([0-9.]+) *$/\1/p' .github/workflows/hugo.yaml)
   have=$(oxipng --version | awk '{ print $2 }')
   if [ -z "$want" ] || [ "$want" != "$have" ]; then
-    echo "the workflow's OXIPNG_VERSION is '$want', but the flake's oxipng is '$have'; update the workflow (README)" >&2
+    echo "the workflow's OXIPNG_VERSION is '$want', but the flake's oxipng is '$have'; update the workflow (docs/maintenance.md)" >&2
     return 1
   fi
 }

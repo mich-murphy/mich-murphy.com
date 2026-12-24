@@ -13,6 +13,7 @@ REF = re.compile(rf"(?<![\w/.:@~$<>{{}}%+-])((?:[\w-]+/)*[\w-]+(?:\.[\w-]+)*\.{E
 BASES = ["", "layouts/", "layouts/_partials/", "assets/", "content/posts/"]
 OUTPUTS = {"index.html", "index.md", "index.xml", "search.json", "atom.xml", "node.js", "response.json"}
 OUTPUTS |= {"css/home-filters-built.css", "outputFormats.json", "docs/design/HANDOVER.md"}
+EXAMPLES = {"posts/NAME.md", "posts/POST_SLUG.md", "posts/POST_SLUG/index.md", "content/posts/POST_SLUG/index.md"}
 SKIP = ("content/posts/", "tests/")
 
 
@@ -26,7 +27,7 @@ def main() -> int:
             continue
         for n, line in enumerate((ROOT / f).read_text().splitlines(), 1):
             for ref in REF.findall(line):
-                if ref in OUTPUTS:
+                if ref in OUTPUTS or ref in EXAMPLES:
                     continue
                 found = any((ROOT / base / ref).exists() for base in BASES) if "/" in ref else ref in names
                 if not found:
